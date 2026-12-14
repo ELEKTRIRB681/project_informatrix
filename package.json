@@ -1,0 +1,9 @@
+{
+  "name": "water-leak-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Моніторинг протікання для кабінетів",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

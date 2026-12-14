@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef3f8" />
+    <title>Моніторинг протікання</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Система контролю води</p>
+          <h1>Моніторинг протікання</h1>
+        </div>
+        <div class="connection" id="connection">
+          <span class="connection-dot"></span>
+          <span id="connectionText">Підключення...</span>
+        </div>
+      </header>
+
+      <section class="summary" aria-label="Загальна статистика">
+        <article class="summary-card">
+          <div class="summary-icon summary-icon-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M4 7h16M4 17h16M7 4v6M17 14v6" /></svg>
+          </div>
+          <div>
+            <p>Усього кабінетів</p>
+            <strong id="totalCount">3</strong>
+          </div>
+        </article>
+        <article class="summary-card">
+          <div class="summary-icon summary-icon-green" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+          </div>
+          <div>
+            <p>Нормальний стан</p>
+            <strong id="normalCount">3</strong>
+          </div>
+        </article>
+        <article class="summary-card summary-card-alert">
+          <div class="summary-icon summary-icon-red" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Zm0 5v5m0 3v.1" /></svg>
+          </div>
+          <div>
+            <p>Протікання</p>
+            <strong id="alertCount">0</strong>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Статус кабінетів</h2>
+            <p>Останнє оновлення: <time id="lastUpdate">—</time></p>
+          </div>
+          <button class="refresh-button" id="refreshButton" type="button" aria-label="Оновити дані">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.34 5.66M20 11V5m0 6h-6" />
+            </svg>
+            Оновити
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Кабінет</th>
+                <th>Датчик</th>
+                <th>Статус</th>
+                <th>Остання перевірка</th>
+                <th><span class="sr-only">Дії</span></th>
+              </tr>
+            </thead>
+            <tbody id="roomsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
