@@ -1,15 +1,18 @@
 :root {
-  --background: #edf2f7;
-  --surface: #ffffff;
-  --text: #1d2939;
-  --muted: #75859a;
-  --line: #e8eef4;
-  --primary: #3974db;
-  --green: #21a66a;
-  --green-soft: #eaf7f0;
-  --red: #d94a50;
-  --red-soft: #fdeced;
-  --shadow: 0 12px 32px rgba(49, 68, 91, 0.07);
+  color-scheme: dark;
+  --background: #0b1220;
+  --surface: #111a2a;
+  --surface-elevated: #172236;
+  --text: #edf4ff;
+  --muted: #98a6ba;
+  --line: #263247;
+  --primary: #70a2f4;
+  --green: #42c78a;
+  --green-soft: rgba(66, 199, 138, 0.13);
+  --red: #ff6971;
+  --red-soft: rgba(255, 105, 113, 0.14);
+  --blue-soft: rgba(112, 162, 244, 0.14);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
 }
 
 * {
@@ -20,8 +23,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 85% 0%, rgba(112, 149, 201, 0.09), transparent 24rem),
-    var(--background);
+    radial-gradient(circle at 85% 0%, rgba(112, 149, 201, 0.09), transparent 28rem),
+    linear-gradient(145deg, #0b1220 0%, #0e1727 100%);
   color: var(--text);
   font-family: "Manrope", system-ui, sans-serif;
 }
@@ -79,10 +82,10 @@ h1 {
   min-width: 150px;
   justify-content: center;
   padding: 10px 14px;
-  border: 1px solid #dce5ef;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  color: #5f6f82;
+  background: var(--surface);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 700;
 }
@@ -91,8 +94,8 @@ h1 {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #aab5c2;
-  box-shadow: 0 0 0 4px #edf1f5;
+  background: #7f8da1;
+  box-shadow: 0 0 0 4px #202d40;
 }
 
 .connection.online .connection-dot {
@@ -116,7 +119,7 @@ h1 {
   gap: 15px;
   min-height: 104px;
   padding: 20px;
-  border: 1px solid rgba(215, 225, 235, 0.85);
+  border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -145,8 +148,8 @@ h1 {
 }
 
 .summary-icon-blue {
-  color: #5688d7;
-  background: #edf4ff;
+  color: var(--primary);
+  background: var(--blue-soft);
 }
 
 .summary-icon-green {
@@ -173,7 +176,7 @@ h1 {
 
 .panel {
   overflow: hidden;
-  border: 1px solid rgba(215, 225, 235, 0.85);
+  border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -201,10 +204,10 @@ h1 {
   gap: 8px;
   height: 38px;
   padding: 0 14px;
-  border: 1px solid #dde5ee;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
-  color: #526277;
+  background: var(--surface-elevated);
+  color: var(--text);
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -212,8 +215,8 @@ h1 {
 }
 
 .refresh-button:hover {
-  border-color: #bbc9d8;
-  background: #f8fafc;
+  border-color: #405171;
+  background: #1d2a40;
 }
 
 .refresh-button svg {
@@ -248,8 +251,8 @@ table {
 th {
   height: 48px;
   padding: 0 22px;
-  background: #fafbfd;
-  color: #8492a3;
+  background: #0f1928;
+  color: #8290a4;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -268,7 +271,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #fbfcfe;
+  background: #151f30;
 }
 
 .room-cell {
@@ -282,13 +285,13 @@ tbody tr:hover {
   height: 38px;
   place-items: center;
   border-radius: 10px;
-  background: #eef4fb;
-  color: #50729d;
+  background: var(--blue-soft);
+  color: var(--primary);
   font-size: 13px;
 }
 
 .sensor-name {
-  color: #69798c;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -317,12 +320,12 @@ tbody tr:hover {
 }
 
 .status-wrap.offline {
-  color: #7d8997;
+  color: var(--muted);
 }
 
 .status-wrap.offline .status-dot {
-  background: #9da8b5;
-  box-shadow: 0 0 0 5px #edf0f4;
+  background: #7f8da1;
+  box-shadow: 0 0 0 5px #202d40;
 }
 
 @keyframes pulse {
@@ -332,7 +335,7 @@ tbody tr:hover {
 }
 
 .time-cell {
-  color: #7c8998;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -340,17 +343,17 @@ tbody tr:hover {
 .action-button {
   min-width: 84px;
   height: 34px;
-  border: 1px solid #dfe6ee;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
-  color: #66778a;
+  background: var(--surface-elevated);
+  color: #bcc8d8;
   cursor: pointer;
   font-size: 12px;
   font-weight: 800;
 }
 
 .action-button:hover {
-  border-color: #bccadd;
+  border-color: #405171;
   color: var(--primary);
 }
 
@@ -362,7 +365,7 @@ tbody tr:hover {
   max-width: 340px;
   padding: 13px 16px;
   border-radius: 10px;
-  background: #25364a;
+  background: #26354b;
   color: #fff;
   box-shadow: 0 12px 30px rgba(27, 43, 61, 0.24);
   font-size: 13px;
