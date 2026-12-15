@@ -4,7 +4,14 @@ const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "status.json");
-const publicFiles = new Set(["/", "/index.html", "/styles.css", "/app.js"]);
+const publicFiles = new Set([
+  "/",
+  "/index.html",
+  "/styles.css",
+  "/app.js",
+  "/supabase-config.js",
+  "/supabase.sql",
+]);
 
 function readStatus() {
   try {
@@ -135,7 +142,7 @@ const server = http.createServer(async (request, response) => {
       sendJson(response, 404, { error: "File not found" });
       return;
     }
-    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript" };
+    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".sql": "text/plain" };
     response.writeHead(200, { "Content-Type": types[path.extname(filePath)] || "application/octet-stream" });
     response.end(data);
   });

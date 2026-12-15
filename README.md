@@ -26,6 +26,23 @@ curl -Method Post -Uri http://localhost:3000/api/status -ContentType "applicatio
 
 Профіль кабінету можна редагувати кнопкою **Профіль** у таблиці. Нотатка та відповідальна особа зберігаються у `status.json`.
 
+## Налаштування Supabase
+
+1. Створіть проєкт Supabase.
+2. У SQL Editor виконайте `supabase.sql`.
+3. У Authentication > Providers увімкніть Email/password.
+4. Для тестування реєстрації вимкніть Confirm email.
+5. У Database > Replication увімкніть realtime для таблиці `sensors`.
+6. Вставте URL і anon key у `supabase-config.js`.
+
+Авторизація використовує технічний email із нікнейма:
+
+```text
+nickname.toLowerCase().trim()@school-sensor.local
+```
+
+Користувач реєструється і входить лише за ніком і паролем. Вкладка реєстрації дозволяє обрати роль; ролі користувачів пізніше змінює Адмін через адмін-панель.
+
 ## Підключення Arduino
 
 Для **Arduino UNO R4 WiFi** завантажте `arduino_r4_wifi.ino`, замініть назву Wi-Fi мережі, пароль та IP-адресу комп'ютера.

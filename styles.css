@@ -377,6 +377,10 @@ tbody tr:hover {
   color: var(--primary);
 }
 
+.action-danger {
+  color: var(--red);
+}
+
 .modal-backdrop[hidden] {
   display: none;
 }
@@ -498,6 +502,217 @@ tbody tr:hover {
   color: #09111e;
 }
 
+.header-actions,
+.user-menu {
+  display: flex;
+  align-items: center;
+}
+
+.header-actions {
+  gap: 10px;
+}
+
+.user-menu {
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 7px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.nickname {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.role-badge {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.logout-button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.auth-card h1 {
+  margin-bottom: 22px;
+  font-size: 26px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #0d1624;
+}
+
+.auth-tab {
+  height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.auth-tab.active {
+  background: var(--surface-elevated);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+#authForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#authForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+#authForm input,
+#authForm select {
+  height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  background: #0d1624;
+  color: var(--text);
+  padding: 0 12px;
+}
+
+#authForm input:focus,
+#authForm select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.auth-submit {
+  height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #09111e;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.auth-error {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sensor-tools {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.add-sensor-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.5fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.add-sensor-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.add-sensor-form input {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0d1624;
+  color: var(--text);
+  padding: 0 12px;
+  outline: none;
+}
+
+.admin-panel {
+  margin-bottom: 16px;
+}
+
+.admin-users {
+  padding: 8px 22px 18px;
+}
+
+.admin-user-row {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-user-row:first-child {
+  border-top: 0;
+}
+
+.admin-user-row select {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0d1624;
+  color: var(--text);
+  padding: 0 10px;
+}
+
 .toast {
   position: fixed;
   right: 24px;
@@ -539,6 +754,33 @@ tbody tr:hover {
 
   .topbar {
     align-items: flex-start;
+  }
+
+  .header-actions {
+    align-items: flex-end;
+  }
+
+  .header-actions .connection {
+    display: none;
+  }
+
+  .user-menu {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .nickname,
+  .role-badge {
+    display: none;
+  }
+
+  .add-sensor-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-user-row {
+    grid-template-columns: 1fr;
+    padding: 10px 0;
   }
 
   .connection {

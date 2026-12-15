@@ -12,19 +12,74 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
   </head>
   <body>
-    <main class="dashboard">
+    <main class="auth-page" id="authPage">
+      <section class="auth-card" aria-labelledby="authTitle">
+        <p class="eyebrow">Система контролю води</p>
+        <h1 id="authTitle">Моніторинг протікання</h1>
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="loginTab" type="button" data-auth-tab="login">Увійти</button>
+          <button class="auth-tab" id="registerTab" type="button" data-auth-tab="register">Реєстрація</button>
+        </div>
+        <form id="authForm">
+          <label>
+            Нікнейм
+            <input id="authNickname" name="nickname" minlength="3" maxlength="50" autocomplete="username" required placeholder="Наприклад: ivan" />
+          </label>
+          <label>
+            Пароль
+            <input id="authPassword" name="password" minlength="6" autocomplete="current-password" type="password" required />
+          </label>
+          <label id="passwordRepeatRow" hidden>
+            Повторіть пароль
+            <input id="authPasswordRepeat" name="passwordRepeat" minlength="6" autocomplete="new-password" type="password" />
+          </label>
+          <label id="roleRow" hidden>
+            Роль
+            <select id="authRole" name="role">
+              <option value="cleaner">Прибиральниця</option>
+              <option value="security">Охорона</option>
+              <option value="school_admin">Адміністрація школи</option>
+            </select>
+          </label>
+          <button class="auth-submit" id="authSubmit" type="submit">Увійти</button>
+        </form>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <p class="auth-note" id="supabaseNotice">Потрібно налаштувати Supabase у файлі <code>supabase-config.js</code>.</p>
+      </section>
+    </main>
+
+    <main class="dashboard" id="appDashboard" hidden>
       <header class="topbar">
         <div>
           <p class="eyebrow">Система контролю води</p>
           <h1>Моніторинг протікання</h1>
         </div>
-        <div class="connection" id="connection">
-          <span class="connection-dot"></span>
-          <span id="connectionText">Підключення...</span>
+        <div class="header-actions">
+          <div class="connection" id="connection">
+            <span class="connection-dot"></span>
+            <span id="connectionText">Підключення...</span>
+          </div>
+          <div class="user-menu">
+            <span class="nickname" id="currentNickname">Користувач</span>
+            <span class="role-badge" id="currentRole">Роль</span>
+            <button class="logout-button" id="logoutButton" type="button">Вийти</button>
+          </div>
         </div>
       </header>
+
+      <section class="admin-panel panel" id="adminPanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>Керування користувачами</h2>
+            <p>Змінювати ролі можуть лише адміністратори</p>
+          </div>
+        </div>
+        <div class="admin-users" id="adminUsers"></div>
+      </section>
 
       <section class="summary" aria-label="Загальна статистика">
         <article class="summary-card">
@@ -70,12 +125,27 @@
           </button>
         </div>
 
+        <div class="sensor-tools" id="sensorTools">
+          <form class="add-sensor-form" id="addSensorForm">
+            <label>
+              ID датчика
+              <input id="deviceId" name="deviceId" maxlength="100" required placeholder="Наприклад: UNO-R4-001" />
+            </label>
+            <label>
+              Назва місця
+              <input id="sensorLocation" name="sensorLocation" maxlength="120" required placeholder="Наприклад: Туалет 2 поверх" />
+            </label>
+            <button class="modal-button modal-button-primary" type="submit">Додати датчик</button>
+          </form>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Кабінет</th>
+                <th>Місце</th>
                 <th>Датчик</th>
+                <th>Батарея</th>
                 <th>Призначення</th>
                 <th>Відповідальний</th>
                 <th>Статус</th>
