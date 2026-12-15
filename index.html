@@ -12,8 +12,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
   </head>
   <body>
     <main class="auth-page" id="authPage">
@@ -48,7 +50,7 @@
           <button class="auth-submit" id="authSubmit" type="submit">Увійти</button>
         </form>
         <p class="auth-error" id="authError" role="alert"></p>
-        <p class="auth-note" id="supabaseNotice">Потрібно налаштувати Supabase у файлі <code>supabase-config.js</code>.</p>
+        <p class="auth-note" id="firebaseNotice">Потрібно налаштувати Firebase у файлі <code>firebase-config.js</code>.</p>
       </section>
     </main>
 
@@ -79,6 +81,16 @@
           </div>
         </div>
         <div class="admin-users" id="adminUsers"></div>
+        <div class="users-json-panel">
+          <div class="users-json-header">
+            <h3>Спільний JSON користувачів</h3>
+            <div class="json-actions">
+              <button class="action-button" id="copyUsersJson" type="button">Копіювати JSON</button>
+              <button class="action-button" id="downloadUsersJson" type="button">Завантажити users.json</button>
+            </div>
+          </div>
+          <pre class="users-json" id="usersJson">{}</pre>
+        </div>
       </section>
 
       <section class="summary" aria-label="Загальна статистика">
@@ -146,8 +158,6 @@
                 <th>Місце</th>
                 <th>Датчик</th>
                 <th>Батарея</th>
-                <th>Призначення</th>
-                <th>Відповідальний</th>
                 <th>Статус</th>
                 <th>Остання перевірка</th>
                 <th><span class="sr-only">Дії</span></th>

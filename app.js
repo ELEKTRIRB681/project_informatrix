@@ -1,19 +1,18 @@
-const config = window.SUPABASE_CONFIG || {};
-const supabaseConfigured =
-  config.url &&
-  config.anonKey &&
-  !config.url.includes("YOUR_PROJECT") &&
-  !config.anonKey.includes("YOUR_SUPABASE");
+const firebaseConfig = window.FIREBASE_CONFIG || {};
+const firebaseConfigured =
+  firebaseConfig.apiKey &&
+  firebaseConfig.databaseURL &&
+  !firebaseConfig.apiKey.includes("YOUR_FIREBASE") &&
+  !firebaseConfig.databaseURL.includes("YOUR_PROJECT");
 
-const supabase = supabaseConfigured
-  ? window.supabase.createClient(config.url, config.anonKey)
-  : null;
-
+let firebaseApp = null;
+let auth = null;
+let database = null;
 let currentUser = null;
 let currentProfile = null;
-let sensors = [];
+let users = {};
+let sensors = {};
 let authMode = "login";
-let realtimeChannel = null;
 
 const roleLabels = {
   admin: "Адмін",
@@ -64,140 +63,139 @@ function setAuthMode(mode) {
   document.getElementById("authPasswordRepeat").required = mode === "register";
   document.getElementById("authSubmit").textContent =
     mode === "register" ? "Зареєструватися" : "Увійти";
-  document.getElementById("authPassword").autocomplete =
-    mode === "register" ? "new-password" : "current-password";
   document.getElementById("authError").textContent = "";
 }
 
 async function handleAuthSubmit(event) {
   event.preventDefault();
-  if (!supabase) {
+  if (!auth) {
     document.getElementById("authError").textContent =
-      "Спочатку вкажіть URL і anon-key у supabase-config.js.";
+      "Спочатку налаштуйте FIREBASE_CONFIG у firebase-config.js.";
     return;
   }
 
   const nickname = document.getElementById("authNickname").value.trim();
   const password = document.getElementById("authPassword").value;
-  const email = nicknameToEmail(nickname);
-
   if (!/^[a-zA-Z0-9._-]{3,50}$/.test(nickname)) {
     document.getElementById("authError").textContent =
       "Нікнейм має містити 3–50 літер, цифр, крапок, дефісів або підкреслень.";
     return;
   }
 
+  const email = nicknameToEmail(nickname);
   try {
     if (authMode === "register") {
-      const passwordRepeat = document.getElementById("authPasswordRepeat").value;
-      if (password !== passwordRepeat) {
-        document.getElementById("authError").textContent =
-          "Паролі не співпадають.";
+      const repeat = document.getElementById("authPasswordRepeat").value;
+      if (password !== repeat) {
+        document.getElementById("authError").textContent = "Паролі не співпадають.";
         return;
       }
-
-      const role = document.getElementById("authRole").value;
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { nickname, role } },
+      const credential = await auth.createUserWithEmailAndPassword(email, password);
+      await database.ref(`users/${credential.user.uid}`).set({
+        id: credential.user.uid,
+        nickname,
+        role: document.getElementById("authRole").value,
+        createdAt: new Date().toISOString(),
       });
-      if (error) throw error;
-      if (!data.session) {
-        document.getElementById("authError").textContent =
-          "Реєстрація створена. Підтвердіть email у налаштуваннях Supabase або увійдіть.";
-        return;
-      }
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      await auth.signInWithEmailAndPassword(email, password);
     }
-    await initializeSession();
   } catch (error) {
     document.getElementById("authError").textContent =
       error.message || "Помилка авторизації.";
   }
 }
 
-async function initializeSession() {
-  if (!supabase) return;
-
-  const { data: sessionData } = await supabase.auth.getSession();
-  currentUser = sessionData.session?.user || null;
-  if (!currentUser) {
+async function initializeSession(user) {
+  currentUser = user;
+  if (!user) {
+    currentProfile = null;
     document.getElementById("authPage").hidden = false;
     document.getElementById("appDashboard").hidden = true;
     return;
   }
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("id,nickname,role")
-    .eq("id", currentUser.id)
-    .single();
-  if (error) throw error;
+  const profileSnapshot = await database.ref(`users/${user.uid}`).get();
+  currentProfile = profileSnapshot.val();
+  if (!currentProfile) {
+    await auth.signOut();
+    return;
+  }
 
-  currentProfile = profile;
   document.getElementById("authPage").hidden = true;
   document.getElementById("appDashboard").hidden = false;
-  document.getElementById("currentNickname").textContent = profile.nickname;
+  document.getElementById("currentNickname").textContent = currentProfile.nickname;
   document.getElementById("currentRole").textContent =
-    roleLabels[profile.role] || profile.role;
+    roleLabels[currentProfile.role] || currentProfile.role;
 
-  document.getElementById("adminPanel").hidden = profile.role !== "admin";
+  const isAdmin = currentProfile.role === "admin";
+  document.getElementById("adminPanel").hidden = !isAdmin;
   document.getElementById("sensorTools").hidden =
-    !["admin", "school_admin", "cleaner"].includes(profile.role);
-
-  await loadSensors();
-  if (profile.role === "admin") await loadAdminUsers();
-  subscribeToSensors();
+    !["admin", "school_admin", "cleaner"].includes(currentProfile.role);
+  subscribeRealtime();
+  if (isAdmin) subscribeUsers();
 }
 
-async function loadSensors() {
-  if (!supabase || !currentProfile) return;
+function subscribeRealtime() {
+  database.ref("sensors").on("value", (snapshot) => {
+    sensors = snapshot.val() || {};
+    renderSensors();
+  });
+  database.ref(".info/connected").on("value", (snapshot) => {
+    const connection = document.getElementById("connection");
+    const text = document.getElementById("connectionText");
+    if (snapshot.val() === true) {
+      connection.className = "connection online";
+      text.textContent = "Firebase підключено";
+    } else {
+      connection.className = "connection offline";
+      text.textContent = "Немає зв'язку";
+    }
+  });
+}
 
-  let query = supabase
-    .from("sensors")
-    .select("*")
-    .order("updated_at", { ascending: false });
+function subscribeUsers() {
+  database.ref("users").on("value", (snapshot) => {
+    users = snapshot.val() || {};
+    renderAdminUsers();
+  });
+}
 
-  const privileged = ["admin", "security", "school_admin"].includes(currentProfile.role);
-  if (!privileged) query = query.eq("user_id", currentUser.id);
-
-  const { data, error } = await query;
-  if (error) throw error;
-  sensors = data || [];
-  renderSensors();
+function visibleSensors() {
+  const entries = Object.entries(sensors);
+  if (["admin", "security", "school_admin"].includes(currentProfile.role)) {
+    return entries;
+  }
+  return entries.filter(([, sensor]) => sensor.user_id === currentUser.uid);
 }
 
 function renderSensors() {
+  const visible = visibleSensors();
   const table = document.getElementById("roomsTable");
-  table.innerHTML = sensors.map((sensor) => {
-    const isWet = Boolean(sensor.is_wet);
+  table.innerHTML = visible.map(([deviceId, sensor]) => {
+    const isWet = sensor.is_wet === true;
     const statusClass = isWet ? "alert" : "normal";
-    const statusLabel = isWet ? "Протікання" : "Норма";
-    const showLocationActions =
+    const statusLabel = isWet ? "Протікання" : "Сухо, все в порядку";
+    const canEditLocation =
       ["admin", "school_admin"].includes(currentProfile.role);
-    const canAck =
-      ["admin", "security"].includes(currentProfile.role) && isWet;
+    const canAck = ["admin", "security"].includes(currentProfile.role) && isWet;
     const canClean =
       ["admin", "cleaner"].includes(currentProfile.role) && isWet;
     const canDelete = currentProfile.role === "admin";
+    const battery = Number.isFinite(Number(sensor.battery))
+      ? `${sensor.battery}%`
+      : "—";
 
     return `
       <tr>
         <td>
           <div class="room-cell">
-            <span class="room-number">${escapeHtml(sensor.location || "—").slice(0, 3)}</span>
-            <span>${escapeHtml(sensor.location || "Без назви")}</span>
+            <span class="room-number">${escapeHtml(sensor.label || "—").slice(0, 3)}</span>
+            <span>${escapeHtml(sensor.label || "Без назви")}</span>
           </div>
         </td>
-        <td>
-          <span class="sensor-name">${escapeHtml(sensor.name || sensor.device_id)}</span>
-        </td>
-        <td><span class="sensor-name">${Number.isFinite(sensor.battery) ? `${sensor.battery}%` : "—"}</span></td>
-        <td><span class="profile-value">${escapeHtml(sensor.note) || "—"}</span></td>
-        <td><span class="profile-value">${escapeHtml(sensor.responsible) || "—"}</span></td>
+        <td><span class="sensor-name">${escapeHtml(deviceId)}</span></td>
+        <td><span class="sensor-name">9В · ${battery}</span></td>
         <td>
           <div class="status-wrap ${statusClass}">
             <span class="status-dot"></span>
@@ -207,27 +205,23 @@ function renderSensors() {
         <td class="time-cell">${formatTime(sensor.updated_at)}</td>
         <td>
           <div class="table-actions">
-            ${showLocationActions ? `<button class="action-button profile-button" type="button" data-location="${escapeHtml(sensor.id)}">Редагувати</button>` : ""}
-            ${canAck ? `<button class="action-button" type="button" data-ack="${escapeHtml(sensor.id)}">Прийнято в роботу</button>` : ""}
-            ${canClean ? `<button class="action-button" type="button" data-clean="${escapeHtml(sensor.id)}">Воду прибрано</button>` : ""}
-            ${canDelete ? `<button class="action-button action-danger" type="button" data-delete="${escapeHtml(sensor.id)}">Видалити</button>` : ""}
+            ${canEditLocation ? `<button class="action-button profile-button" type="button" data-location="${escapeHtml(deviceId)}">Локація</button>` : ""}
+            ${canAck ? `<button class="action-button" type="button" data-ack="${escapeHtml(deviceId)}">Прийнято в роботу</button>` : ""}
+            ${canClean ? `<button class="action-button" type="button" data-clean="${escapeHtml(deviceId)}">Воду прибрано</button>` : ""}
+            ${canDelete ? `<button class="action-button action-danger" type="button" data-delete="${escapeHtml(deviceId)}">Видалити</button>` : ""}
           </div>
         </td>
       </tr>
     `;
   }).join("");
 
-  document.getElementById("totalCount").textContent = sensors.length;
+  document.getElementById("totalCount").textContent = visible.length;
   document.getElementById("normalCount").textContent =
-    sensors.filter((sensor) => !sensor.is_wet).length;
+    visible.filter(([, sensor]) => sensor.is_wet !== true).length;
   document.getElementById("alertCount").textContent =
-    sensors.filter((sensor) => sensor.is_wet).length;
+    visible.filter(([, sensor]) => sensor.is_wet === true).length;
   document.getElementById("lastUpdate").textContent =
-    new Intl.DateTimeFormat("uk-UA", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(new Date());
+    formatTime(new Date().toISOString());
 
   table.querySelectorAll("[data-location]").forEach((button) =>
     button.addEventListener("click", () => editLocation(button.dataset.location)),
@@ -246,98 +240,62 @@ function renderSensors() {
 async function addSensor(event) {
   event.preventDefault();
   const deviceId = document.getElementById("deviceId").value.trim();
-  const location = document.getElementById("sensorLocation").value.trim();
+  const label = document.getElementById("sensorLocation").value.trim();
+  if (!deviceId || !label) return;
 
-  const { error } = await supabase.from("sensors").insert({
+  await database.ref(`sensors/${deviceId}`).set({
     device_id: deviceId,
-    name: location,
-    location,
-    user_id: currentUser.id,
+    label,
+    is_wet: false,
+    battery: 100,
+    user_id: currentUser.uid,
+    acknowledged: false,
+    updated_at: new Date().toISOString(),
   });
-  if (error) {
-    showToast(error.message);
-    return;
-  }
   event.target.reset();
-  showToast("Датчик прив’язано до вашого акаунта");
-  await loadSensors();
+  showToast("Датчик прив’язано");
 }
 
-async function editLocation(sensorId) {
-  const sensor = sensors.find((item) => item.id === sensorId);
-  if (!sensor) return;
-  const location = window.prompt("Назва локації датчика:", sensor.location || "");
-  if (location === null) return;
-
-  const { error } = await supabase
-    .from("sensors")
-    .update({ location: location.trim(), name: location.trim() })
-    .eq("id", sensorId);
-  if (error) showToast(error.message);
-  else {
-    showToast("Локацію оновлено");
-    await loadSensors();
-  }
+async function editLocation(deviceId) {
+  const sensor = sensors[deviceId];
+  const label = window.prompt("Назва локації датчика:", sensor?.label || "");
+  if (label === null) return;
+  await database.ref(`sensors/${deviceId}`).update({
+    label: label.trim(),
+    updated_at: new Date().toISOString(),
+  });
+  showToast("Локацію оновлено");
 }
 
-async function acknowledgeAlarm(sensorId) {
-  const { error } = await supabase
-    .from("sensors")
-    .update({
-      alarm_acknowledged: true,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", sensorId);
-  if (error) showToast(error.message);
-  else {
-    showToast("Тривогу прийнято в роботу");
-    await loadSensors();
-  }
+async function acknowledgeAlarm(deviceId) {
+  await database.ref(`sensors/${deviceId}`).update({
+    acknowledged: true,
+    updated_at: new Date().toISOString(),
+  });
+  showToast("Тривогу перевірено");
 }
 
-async function markClean(sensorId) {
-  const { error } = await supabase
-    .from("sensors")
-    .update({
-      is_wet: false,
-      cleaned_at: new Date().toISOString(),
-      alarm_acknowledged: true,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", sensorId);
-  if (error) showToast(error.message);
-  else {
-    showToast("Воду позначено як прибрану");
-    await loadSensors();
-  }
+async function markClean(deviceId) {
+  await database.ref(`sensors/${deviceId}`).update({
+    is_wet: false,
+    acknowledged: true,
+    updated_at: new Date().toISOString(),
+  });
+  showToast("Воду прибрано / сухо");
 }
 
-async function deleteSensor(sensorId) {
-  if (!window.confirm("Видалити цей датчик?")) return;
-  const { error } = await supabase.from("sensors").delete().eq("id", sensorId);
-  if (error) showToast(error.message);
-  else {
-    showToast("Датчик видалено");
-    await loadSensors();
-  }
+async function deleteSensor(deviceId) {
+  if (!window.confirm(`Видалити датчик ${deviceId}?`)) return;
+  await database.ref(`sensors/${deviceId}`).remove();
+  showToast("Датчик видалено");
 }
 
-async function loadAdminUsers() {
-  if (currentProfile.role !== "admin") return;
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id,nickname,role")
-    .order("nickname");
-  if (error) {
-    showToast(error.message);
-    return;
-  }
-
+function renderAdminUsers() {
   const container = document.getElementById("adminUsers");
-  container.innerHTML = (data || []).map((profile) => `
+  container.innerHTML = Object.entries(users).map(([uid, profile]) => `
     <div class="admin-user-row">
       <strong>${escapeHtml(profile.nickname)}</strong>
-      <select data-role-user="${profile.id}" aria-label="Роль користувача ${escapeHtml(profile.nickname)}">
+      <select data-role-user="${uid}" aria-label="Роль користувача">
         ${Object.entries(roleLabels).map(([value, label]) =>
           `<option value="${value}" ${profile.role === value ? "selected" : ""}>${label}</option>`
         ).join("")}
@@ -347,36 +305,35 @@ async function loadAdminUsers() {
 
   container.querySelectorAll("[data-role-user]").forEach((select) => {
     select.addEventListener("change", async () => {
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ role: select.value })
-        .eq("id", select.dataset.roleUser);
-      if (updateError) showToast(updateError.message);
-      else showToast("Роль користувача змінено");
+      await database.ref(`users/${select.dataset.roleUser}/role`).set(select.value);
+      showToast("Роль користувача змінено");
     });
   });
+
+  document.getElementById("usersJson").textContent =
+    JSON.stringify(users, null, 2);
 }
 
-function subscribeToSensors() {
-  if (!supabase) return;
-  if (realtimeChannel) supabase.removeChannel(realtimeChannel);
-  realtimeChannel = supabase
-    .channel("sensor-status-live")
-    .on(
-      "postgres_changes",
-      { event: "*", schema: "public", table: "sensors" },
-      () => loadSensors(),
-    )
-    .subscribe();
+async function copyUsersJson() {
+  const json = JSON.stringify(users, null, 2);
+  await navigator.clipboard.writeText(json);
+  showToast("users.json скопійовано");
+}
+
+function downloadUsersJson() {
+  const blob = new Blob([JSON.stringify(users, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "users.json";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 async function logout() {
-  if (realtimeChannel) await supabase.removeChannel(realtimeChannel);
-  await supabase.auth.signOut();
-  currentUser = null;
-  currentProfile = null;
-  document.getElementById("authPage").hidden = false;
-  document.getElementById("appDashboard").hidden = true;
+  await auth.signOut();
 }
 
 document.querySelectorAll("[data-auth-tab]").forEach((tab) => {
@@ -385,23 +342,23 @@ document.querySelectorAll("[data-auth-tab]").forEach((tab) => {
 document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
 document.getElementById("logoutButton").addEventListener("click", logout);
 document.getElementById("addSensorForm").addEventListener("submit", addSensor);
-document.getElementById("refreshButton").addEventListener("click", async (event) => {
-  event.currentTarget.classList.add("loading");
-  await loadSensors();
-  event.currentTarget.classList.remove("loading");
+document.getElementById("copyUsersJson").addEventListener("click", copyUsersJson);
+document.getElementById("downloadUsersJson").addEventListener("click", downloadUsersJson);
+document.getElementById("refreshButton").addEventListener("click", () => {
+  if (database) database.ref("sensors").once("value", (snapshot) => {
+    sensors = snapshot.val() || {};
+    renderSensors();
+  });
 });
 
-if (supabaseConfigured) {
-  document.getElementById("supabaseNotice").hidden = true;
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) initializeSession().catch((error) => showToast(error.message));
+if (firebaseConfigured) {
+  firebaseApp = firebase.initializeApp(firebaseConfig);
+  auth = firebaseApp.auth();
+  database = firebaseApp.database();
+  document.getElementById("firebaseNotice").hidden = true;
+  auth.onAuthStateChanged((user) => {
+    initializeSession(user).catch((error) => showToast(error.message));
   });
-  initializeSession().catch((error) => {
-    document.getElementById("authError").textContent = error.message;
-  });
-  setInterval(() => {
-    if (currentUser) loadSensors().catch((error) => showToast(error.message));
-  }, 3000);
 } else {
   document.getElementById("authPage").hidden = false;
   document.getElementById("appDashboard").hidden = true;

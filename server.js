@@ -9,8 +9,8 @@ const publicFiles = new Set([
   "/index.html",
   "/styles.css",
   "/app.js",
-  "/supabase-config.js",
-  "/supabase.sql",
+  "/firebase-config.js",
+  "/firebase-rules.json",
 ]);
 
 function readStatus() {
@@ -142,7 +142,7 @@ const server = http.createServer(async (request, response) => {
       sendJson(response, 404, { error: "File not found" });
       return;
     }
-    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".sql": "text/plain" };
+    const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".sql": "text/plain" };
     response.writeHead(200, { "Content-Type": types[path.extname(filePath)] || "application/octet-stream" });
     response.end(data);
   });

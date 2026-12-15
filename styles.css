@@ -691,6 +691,40 @@ tbody tr:hover {
   padding: 8px 22px 18px;
 }
 
+.users-json-panel {
+  border-top: 1px solid var(--line);
+  padding: 18px 22px 22px;
+}
+
+.users-json-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.users-json-header h3 {
+  margin: 0;
+}
+
+.json-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.users-json {
+  max-height: 280px;
+  overflow: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #09111e;
+  color: #b9c7da;
+  padding: 14px;
+  font-size: 12px;
+}
+
 .admin-user-row {
   display: grid;
   grid-template-columns: 1fr 220px;

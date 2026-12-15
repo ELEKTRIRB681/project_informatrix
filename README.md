@@ -26,14 +26,13 @@ curl -Method Post -Uri http://localhost:3000/api/status -ContentType "applicatio
 
 Профіль кабінету можна редагувати кнопкою **Профіль** у таблиці. Нотатка та відповідальна особа зберігаються у `status.json`.
 
-## Налаштування Supabase
+## Налаштування Firebase
 
-1. Створіть проєкт Supabase.
-2. У SQL Editor виконайте `supabase.sql`.
-3. У Authentication > Providers увімкніть Email/password.
-4. Для тестування реєстрації вимкніть Confirm email.
-5. У Database > Replication увімкніть realtime для таблиці `sensors`.
-6. Вставте URL і anon key у `supabase-config.js`.
+1. Створіть проєкт у Firebase Console.
+2. У Authentication увімкніть провайдер Email/Password.
+3. Створіть Realtime Database і тимчасово налаштуйте тестові правила.
+4. Вставте Web-конфігурацію у `firebase-config.js`.
+5. Перед запуском у школі обмежте правила за прикладом `firebase-rules.json`.
 
 Авторизація використовує технічний email із нікнейма:
 
@@ -41,7 +40,7 @@ curl -Method Post -Uri http://localhost:3000/api/status -ContentType "applicatio
 nickname.toLowerCase().trim()@school-sensor.local
 ```
 
-Користувач реєструється і входить лише за ніком і паролем. Вкладка реєстрації дозволяє обрати роль; ролі користувачів пізніше змінює Адмін через адмін-панель.
+Користувач реєструється і входить лише за ніком і паролем. Профіль зберігається в `/users/{uid}`. Усіх користувачів Адмін бачить у спільному JSON та може змінювати ролі.
 
 ## Підключення Arduino
 
@@ -70,3 +69,11 @@ nickname.toLowerCase().trim()@school-sensor.local
 Файл `.github/workflows/pages.yml` автоматично публікує статичну версію сайту після push у гілку `main`.
 
 GitHub Pages не запускає сервер API. Для реальних оновлень від Arduino використовуйте локальний `node server.js` або розмістіть `server.js` на сервері з публічною адресою й вкажіть цю адресу в коді Arduino.
+
+## Arduino Uno + ESP-01S та Firebase
+
+Приклад прошивки знаходиться у `arduino_uno_esp01s.ino`.
+
+ESP-01S використовує UART: RX ESP підключається до TX піну 3 через дільник напруги, TX ESP — до RX піну 2. Не живіть ESP-01S напряму від піну 5V/3.3V Uno; потрібне стабільне живлення 3.3V від окремого джерела з загальним GND.
+
+У прошивці замініть Wi-Fi назву/пароль, Firebase host, DEVICE_ID та USER_ID. Стан датчика оновлюється у `/sensors/{device_id}` кожні 3 секунди.
