@@ -1,5 +1,4 @@
 #include <WiFiS3.h>
-#include <ArduinoHttpClient.h>
 
 const char WIFI_SSID[] = "Ваша_мережа";
 const char WIFI_PASSWORD[] = "Ваш_пароль";
@@ -11,7 +10,38 @@ const int WATER_SENSOR_PIN = A0;
 const int DRY_VALUE = 300;
 
 WiFiClient wifiClient;
-HttpClient client(wifiClient, SERVER_HOST, SERVER_PORT);
+
+bool sendStatus(bool leaking) {
+  if (!wifiClient.connect(SERVER_HOST, SERVER_PORT)) {
+    Serial.println("Не вдалося підключитися до сервера");
+    return false;
+  }
+
+  String body = String("{\"id\":\"") + ROOM_ID +
+                "\",\"leaking\":" + (leaking ? "true" : "false") +
+                ",\"online\":true}";
+
+  wifiClient.println("POST /api/status HTTP/1.1");
+  wifiClient.print("Host: ");
+  wifiClient.print(SERVER_HOST);
+  wifiClient.print(":");
+  wifiClient.println(SERVER_PORT);
+  wifiClient.println("Content-Type: application/json");
+  wifiClient.println("Connection: close");
+  wifiClient.print("Content-Length: ");
+  wifiClient.println(body.length());
+  wifiClient.println();
+  wifiClient.print(body);
+
+  delay(100);
+  while (wifiClient.connected() || wifiClient.available()) {
+    if (wifiClient.available()) {
+      Serial.write(wifiClient.read());
+    }
+  }
+  wifiClient.stop();
+  return true;
+}
 
 void setup() {
   Serial.begin(9600);
@@ -25,24 +55,13 @@ void setup() {
 }
 
 void loop() {
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    delay(3000);
+  }
+
   int level = analogRead(WATER_SENSOR_PIN);
   bool leaking = level > DRY_VALUE;
-
-  client.beginRequest();
-  client.post("/api/status");
-  client.sendHeader("Content-Type", "application/json");
-  client.sendHeader("Connection", "close");
-
-  String body = String("{\"id\":\"") + ROOM_ID +
-                "\",\"leaking\":" + (leaking ? "true" : "false") +
-                ",\"online\":true}";
-
-  client.sendHeader("Content-Length", body.length());
-  client.beginBody();
-  client.print(body);
-  client.endRequest();
-
-  client.responseStatusCode();
-  client.responseBody();
+  sendStatus(leaking);
   delay(5000);
 }
