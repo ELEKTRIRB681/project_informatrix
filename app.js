@@ -91,9 +91,10 @@ async function handleAuthSubmit(event) {
         return;
       }
       const credential = await auth.createUserWithEmailAndPassword(email, password);
+      const normalizedNickname = nickname.toLowerCase();
       await database.ref(`users/${credential.user.uid}`).set({
         id: credential.user.uid,
-        nickname,
+        nickname: normalizedNickname,
         role: document.getElementById("authRole").value,
         createdAt: new Date().toISOString(),
       });
@@ -130,8 +131,7 @@ async function initializeSession(user) {
 
   const isAdmin = currentProfile.role === "admin";
   document.getElementById("adminPanel").hidden = !isAdmin;
-  document.getElementById("sensorTools").hidden =
-    !["admin", "school_admin", "cleaner"].includes(currentProfile.role);
+  document.getElementById("sensorTools").hidden = !isAdmin;
   subscribeRealtime();
   if (isAdmin) subscribeUsers();
 }
@@ -239,9 +239,14 @@ function renderSensors() {
 
 async function addSensor(event) {
   event.preventDefault();
+  if (currentProfile.role !== "admin") return;
   const deviceId = document.getElementById("deviceId").value.trim();
   const label = document.getElementById("sensorLocation").value.trim();
   if (!deviceId || !label) return;
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(deviceId)) {
+    showToast("ID датчика може містити лише літери, цифри, _ і -");
+    return;
+  }
 
   await database.ref(`sensors/${deviceId}`).set({
     device_id: deviceId,

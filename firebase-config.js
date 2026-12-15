@@ -6,11 +6,11 @@
 5. Before release, close database rules and grant access using firebase-rules.json.
 */
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID",
+  apiKey: "AIzaSyCkbyMSj8uQGXqpuH5nUJpDXfUcmQvzA3g",
+  authDomain: "school-water-sensor.firebaseapp.com",
+  databaseURL: "https://school-water-sensor-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "school-water-sensor",
+  storageBucket: "school-water-sensor.firebasestorage.app",
+  messagingSenderId: "164145619688",
+  appId: "1:164145619688:web:1a6546a75266b1a1c01f5d",
 };
