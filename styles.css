@@ -340,6 +340,21 @@ tbody tr:hover {
   font-weight: 600;
 }
 
+.profile-value {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .action-button {
   min-width: 84px;
   height: 34px;
@@ -355,6 +370,132 @@ tbody tr:hover {
 .action-button:hover {
   border-color: #405171;
   color: var(--primary);
+}
+
+.profile-button {
+  min-width: 74px;
+  color: var(--primary);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 8, 16, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.profile-modal {
+  width: min(480px, 100%);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-elevated);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.profile-modal form,
+.profile-modal label {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-modal form {
+  gap: 16px;
+}
+
+.profile-modal label {
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.profile-modal input,
+.profile-modal textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  background: #0d1624;
+  color: var(--text);
+  font-size: 14px;
+  resize: vertical;
+}
+
+.profile-modal input {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.profile-modal textarea {
+  min-height: 82px;
+  padding: 10px 12px;
+}
+
+.profile-modal input:focus,
+.profile-modal textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.modal-button {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.modal-button-secondary {
+  border: 1px solid var(--line);
+  background: var(--surface-elevated);
+  color: var(--muted);
+}
+
+.modal-button-primary {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #09111e;
 }
 
 .toast {
@@ -424,8 +565,12 @@ tbody tr:hover {
 
   th:nth-child(2),
   td:nth-child(2),
+  th:nth-child(3),
+  td:nth-child(3),
   th:nth-child(4),
-  td:nth-child(4) {
+  td:nth-child(4),
+  th:nth-child(6),
+  td:nth-child(6) {
     display: none;
   }
 }

@@ -76,6 +76,8 @@
               <tr>
                 <th>Кабінет</th>
                 <th>Датчик</th>
+                <th>Призначення</th>
+                <th>Відповідальний</th>
                 <th>Статус</th>
                 <th>Остання перевірка</th>
                 <th><span class="sr-only">Дії</span></th>
@@ -86,6 +88,33 @@
         </div>
       </section>
     </main>
+
+    <div class="modal-backdrop" id="profileModal" hidden>
+      <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Профіль кабінету</p>
+            <h2 id="profileTitle">Кабінет</h2>
+          </div>
+          <button class="modal-close" id="profileClose" type="button" aria-label="Закрити">×</button>
+        </div>
+        <form id="profileForm">
+          <input type="hidden" id="profileRoomId" />
+          <label for="profileNote">
+            Нотатка
+            <textarea id="profileNote" rows="3" placeholder="Наприклад: умивальник або кондиціонер"></textarea>
+          </label>
+          <label for="profileResponsible">
+            Відповідальна особа
+            <input id="profileResponsible" type="text" placeholder="Імʼя або посада" />
+          </label>
+          <div class="modal-actions">
+            <button class="modal-button modal-button-secondary" id="profileCancel" type="button">Скасувати</button>
+            <button class="modal-button modal-button-primary" type="submit">Зберегти профіль</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>

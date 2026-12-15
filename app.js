@@ -1,7 +1,7 @@
 const defaultRooms = [
-  { id: "15", sensor: "Датчик №1", leaking: false, checkedAt: null, online: true },
-  { id: "14", sensor: "Датчик №2", leaking: false, checkedAt: null, online: true },
-  { id: "16", sensor: "Датчик №3", leaking: false, checkedAt: null, online: true },
+  { id: "15", sensor: "Датчик №1", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
+  { id: "14", sensor: "Датчик №2", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
+  { id: "16", sensor: "Датчик №3", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
 ];
 
 let rooms = [...defaultRooms];
@@ -26,6 +26,14 @@ function statusForRoom(room) {
   return { label: "Норма", className: "normal" };
 }
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function render() {
   const table = document.getElementById("roomsTable");
   table.innerHTML = rooms.map((room) => {
@@ -39,6 +47,8 @@ function render() {
           </div>
         </td>
         <td><span class="sensor-name">${room.sensor}</span></td>
+        <td><span class="profile-value">${escapeHtml(room.note) || "—"}</span></td>
+        <td><span class="profile-value">${escapeHtml(room.responsible) || "—"}</span></td>
         <td>
           <div class="status-wrap ${status.className}">
             <span class="status-dot"></span>
@@ -46,9 +56,16 @@ function render() {
           </div>
         </td>
         <td class="time-cell">${formatTime(room.checkedAt)}</td>
-        <td><button class="action-button" type="button" data-room="${room.id}">
-          Перевірити
-        </button></td>
+        <td>
+          <div class="table-actions">
+            <button class="action-button profile-button" type="button" data-profile="${room.id}">
+              Профіль
+            </button>
+            <button class="action-button" type="button" data-room="${room.id}">
+              Перевірити
+            </button>
+          </div>
+        </td>
       </tr>
     `;
   }).join("");
@@ -61,6 +78,9 @@ function render() {
 
   table.querySelectorAll("[data-room]").forEach((button) => {
     button.addEventListener("click", () => checkRoom(button.dataset.room));
+  });
+  table.querySelectorAll("[data-profile]").forEach((button) => {
+    button.addEventListener("click", () => openProfile(button.dataset.profile));
   });
 }
 
@@ -83,6 +103,43 @@ async function checkRoom(id) {
     }
   } catch {
     showToast("Немає з'єднання з сервером");
+  }
+}
+
+function openProfile(id) {
+  const room = rooms.find((item) => item.id === id);
+  if (!room) return;
+
+  document.getElementById("profileRoomId").value = id;
+  document.getElementById("profileTitle").textContent = `Кабінет ${id}`;
+  document.getElementById("profileNote").value = room.note || "";
+  document.getElementById("profileResponsible").value = room.responsible || "";
+  document.getElementById("profileModal").hidden = false;
+  document.getElementById("profileNote").focus();
+}
+
+function closeProfile() {
+  document.getElementById("profileModal").hidden = true;
+}
+
+async function saveProfile(event) {
+  event.preventDefault();
+  const id = document.getElementById("profileRoomId").value;
+  const note = document.getElementById("profileNote").value.trim();
+  const responsible = document.getElementById("profileResponsible").value.trim();
+
+  try {
+    const response = await fetch(`/api/profile/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ note, responsible }),
+    });
+    if (!response.ok) throw new Error("Profile unavailable");
+    closeProfile();
+    showToast(`Профіль кабінету ${id} збережено`);
+    await loadStatus();
+  } catch {
+    showToast("Не вдалося зберегти профіль");
   }
 }
 
@@ -114,6 +171,16 @@ document.getElementById("refreshButton").addEventListener("click", async (event)
   event.currentTarget.classList.add("loading");
   await loadStatus();
   event.currentTarget.classList.remove("loading");
+});
+
+document.getElementById("profileForm").addEventListener("submit", saveProfile);
+document.getElementById("profileClose").addEventListener("click", closeProfile);
+document.getElementById("profileCancel").addEventListener("click", closeProfile);
+document.getElementById("profileModal").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) closeProfile();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeProfile();
 });
 
 render();

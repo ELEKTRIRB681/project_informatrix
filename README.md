@@ -24,6 +24,8 @@ curl -Method Post -Uri http://localhost:3000/api/status -ContentType "applicatio
 curl -Method Post -Uri http://localhost:3000/api/status -ContentType "application/json" -Body '{"id":"15","leaking":false,"online":true}'
 ```
 
+Профіль кабінету можна редагувати кнопкою **Профіль** у таблиці. Нотатка та відповідальна особа зберігаються у `status.json`.
+
 ## Підключення Arduino
 
 Для **Arduino UNO R4 WiFi** завантажте `arduino_r4_wifi.ino`, замініть назву Wi-Fi мережі, пароль та IP-адресу комп'ютера.

@@ -3,6 +3,8 @@
     {
       "id": "15",
       "sensor": "Датчик №1",
+      "note": "",
+      "responsible": "",
       "leaking": false,
       "checkedAt": "2026-12-14T14:14:43.842Z",
       "online": true
@@ -10,6 +12,8 @@
     {
       "id": "14",
       "sensor": "Датчик №2",
+      "note": "",
+      "responsible": "",
       "leaking": false,
       "checkedAt": null,
       "online": true
@@ -17,6 +21,8 @@
     {
       "id": "16",
       "sensor": "Датчик №3",
+      "note": "",
+      "responsible": "",
       "leaking": false,
       "checkedAt": null,
       "online": true

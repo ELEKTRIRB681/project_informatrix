@@ -12,9 +12,9 @@ function readStatus() {
   } catch {
     return {
       rooms: [
-        { id: "15", sensor: "Датчик №1", leaking: false, checkedAt: null, online: true },
-        { id: "14", sensor: "Датчик №2", leaking: false, checkedAt: null, online: true },
-        { id: "16", sensor: "Датчик №3", leaking: false, checkedAt: null, online: true },
+        { id: "15", sensor: "Датчик №1", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
+        { id: "14", sensor: "Датчик №2", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
+        { id: "16", sensor: "Датчик №3", note: "", responsible: "", leaking: false, checkedAt: null, online: true },
       ],
     };
   }
@@ -72,7 +72,7 @@ const server = http.createServer(async (request, response) => {
       const id = String(update.id);
       let room = status.rooms.find((item) => item.id === id);
       if (!room) {
-        room = { id, sensor: `Датчик №${status.rooms.length + 1}`, leaking: false, checkedAt: null, online: true };
+        room = { id, sensor: `Датчик №${status.rooms.length + 1}`, note: "", responsible: "", leaking: false, checkedAt: null, online: true };
         status.rooms.push(room);
       }
       room.leaking = Boolean(update.leaking);
@@ -89,6 +89,36 @@ const server = http.createServer(async (request, response) => {
   if (request.method === "POST" && request.url?.startsWith("/api/check/")) {
     const id = decodeURIComponent(request.url.split("/").pop());
     sendJson(response, 200, { ok: true, id, message: "Фізична перевірка потребує підключеного реле датчика" });
+    return;
+  }
+
+  if (request.method === "POST" && request.url?.startsWith("/api/profile/")) {
+    try {
+      const id = decodeURIComponent(request.url.split("/").pop());
+      const update = await readJson(request);
+      const status = readStatus();
+      let room = status.rooms.find((item) => item.id === id);
+      if (!room) {
+        room = {
+          id,
+          sensor: `Датчик №${status.rooms.length + 1}`,
+          note: "",
+          responsible: "",
+          leaking: false,
+          checkedAt: null,
+          online: true,
+        };
+        status.rooms.push(room);
+      }
+      room.note = typeof update.note === "string" ? update.note.trim().slice(0, 500) : "";
+      room.responsible = typeof update.responsible === "string"
+        ? update.responsible.trim().slice(0, 200)
+        : "";
+      writeStatus(status);
+      sendJson(response, 200, { ok: true, room });
+    } catch (error) {
+      sendJson(response, 400, { ok: false, error: error.message });
+    }
     return;
   }
 
