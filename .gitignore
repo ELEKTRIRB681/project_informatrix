@@ -1,0 +1,4 @@
+telemetry.json
+.env
+.env.*
+!.env.example

@@ -189,6 +189,12 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .panel-header h2 {
   margin-bottom: 4px;
   font-size: 18px;
@@ -313,6 +319,15 @@ tbody tr:hover {
   color: var(--red);
 }
 
+.status-wrap.warning {
+  color: #ffc15c;
+}
+
+.status-wrap.warning .status-dot {
+  background: #e6a23c;
+  box-shadow: 0 0 0 5px rgba(230, 162, 60, 0.14);
+}
+
 .status-wrap.alert .status-dot {
   background: var(--red);
   box-shadow: 0 0 0 5px var(--red-soft);
@@ -375,6 +390,24 @@ tbody tr:hover {
 .profile-button {
   min-width: 74px;
   color: var(--primary);
+}
+
+.device-badge {
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.device-badge.online {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.device-badge.offline {
+  background: #202d40;
+  color: var(--muted);
 }
 
 .action-danger {
@@ -652,14 +685,195 @@ tbody tr:hover {
   font-size: 11px;
 }
 
+.board-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.board-picker legend {
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.board-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.board-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.board-option input {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 18px !important;
+  height: 18px !important;
+  accent-color: var(--primary);
+}
+
+.board-card {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0d1624;
+  color: var(--text);
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.board-card svg {
+  width: 100%;
+  max-width: 140px;
+  height: 72px;
+}
+
+.board-option input:checked + .board-card {
+  border-color: var(--primary);
+  background: #15243a;
+  box-shadow: 0 0 0 2px var(--blue-soft);
+}
+
+.board-card strong {
+  font-size: 13px;
+}
+
+.board-card small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.telemetry-widget {
+  margin-bottom: 16px;
+  padding: 20px 22px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.telemetry-alert {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red), 0 0 28px rgba(255, 105, 113, 0.18);
+}
+
+.telemetry-warning-state {
+  border-color: #e6a23c;
+  box-shadow: 0 0 0 1px rgba(230, 162, 60, 0.45);
+}
+
+.telemetry-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.telemetry-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.telemetry-heading h2 {
+  margin-bottom: 0;
+  font-size: 18px;
+}
+
+.device-connection {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.device-connection .connection-dot {
+  box-shadow: 0 0 0 4px #202d40;
+}
+
+.device-connection.online .connection-dot {
+  background: var(--green);
+  box-shadow: 0 0 0 4px var(--green-soft);
+}
+
+.device-connection.offline .connection-dot {
+  background: #7f8da1;
+}
+
+.telemetry-values {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.telemetry-values > div {
+  display: flex;
+  min-height: 64px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+}
+
+.telemetry-values span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.telemetry-values strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.telemetry-alert #telemetryStatus,
+.telemetry-alert #telemetryTitle {
+  color: var(--red);
+}
+
+.telemetry-warning-state #telemetryStatus,
+.telemetry-warning-state #telemetryTitle {
+  color: #ffc15c;
+}
+
+.telemetry-warning {
+  margin: 12px 0 0;
+  color: #ffc15c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .sensor-tools {
   padding: 16px 22px;
   border-bottom: 1px solid var(--line);
 }
 
+.add-sensor-form[hidden],
+.device-key-notice[hidden] {
+  display: none;
+}
+
 .add-sensor-form {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.5fr) auto;
+  grid-template-columns: minmax(200px, 1fr) auto auto;
   align-items: end;
   gap: 10px;
 }
@@ -681,6 +895,63 @@ tbody tr:hover {
   color: var(--text);
   padding: 0 12px;
   outline: none;
+}
+
+.add-sensor-form select {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0d1624;
+  color: var(--text);
+  padding: 0 12px;
+}
+
+.board-selected {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.device-filters {
+  display: flex;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.device-filters input,
+.device-filters select {
+  min-width: 180px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0d1624;
+  color: var(--text);
+  padding: 0 12px;
+  outline: none;
+}
+
+.device-filters input {
+  flex: 1;
+}
+
+.device-key-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(66, 199, 138, 0.06);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.device-key-notice code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--green);
 }
 
 .admin-panel {
@@ -812,9 +1083,36 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 
+  .panel-actions {
+    align-items: flex-end;
+    flex-direction: column;
+  }
+
+  .device-filters {
+    flex-direction: column;
+  }
+
+  .device-filters input,
+  .device-filters select {
+    width: 100%;
+  }
+
   .admin-user-row {
     grid-template-columns: 1fr;
     padding: 10px 0;
+  }
+
+  .telemetry-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .users-json-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .json-actions {
+    flex-wrap: wrap;
   }
 
   .connection {

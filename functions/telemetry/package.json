@@ -1,0 +1,12 @@
+{
+  "name": "appwrite-device-telemetry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^33.1.0"
+  }
+}
